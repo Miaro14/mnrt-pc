@@ -15,7 +15,7 @@ try:
 except (OSError, ValueError):
     cfg = {}
 lock = threading.Lock()
-stop, pause = threading.Event(), threading.Event()
+stop, pause, manual = threading.Event(), threading.Event(), threading.Event()
 
 def save():
     with lock:
@@ -41,6 +41,7 @@ class Worker(threading.Thread):
         super().__init__(daemon=True)
         self.n, self.acc, self.status, self.ok, self.ko = n, acc, "...", 0, 0
         self.logs = []
+        self.choice, self.waiting = None, False
 
     def say(self, s):
         self.status = s
@@ -84,6 +85,16 @@ class Worker(threading.Thread):
         page.reload(wait_until="domcontentloaded")
         time.sleep(5)
         return done()
+
+    def by_hand(self, page, order):
+        page.goto(order["url"], wait_until="domcontentloaded")
+        self.choice, self.waiting = None, True
+        self.say(f"Ataovy {order['action']}, dia Vita na Ignorer")
+        end = time.time() + 540  # lany daty ny tâche aorian'ny 10 min
+        while not stop.is_set() and self.choice is None and time.time() < end:
+            time.sleep(0.5)
+        self.waiting = False
+        return self.choice == "ok"
 
     def run(self):
         try:
@@ -132,7 +143,7 @@ class Worker(threading.Thread):
             self.say(f"{order['action']} en cours")
             start = time.time()
             try:
-                good = not stop.is_set() and self.act(page, order)
+                good = not stop.is_set() and self.by_hand(page, order)
             except Exception:
                 good = False
             if good:
@@ -157,7 +168,7 @@ class Worker(threading.Thread):
                 self.sleep(random.uniform(30, 70))
 
 root = tk.Tk()
-root.title("mnrt.grph PC")
+root.title("mnrt.grph PC v3 (tanana)")
 root.configure(bg="#0b1530")
 style = dict(bg="#0b1530", fg="white")
 workers, fields, rows = [], [], []
@@ -172,6 +183,18 @@ def entry(label, value, row, **kw):
 token = entry("Jeton pr.social", cfg.get("token", ""), 0, show="•")
 accs = (cfg.get("accounts", []) + [""] * 4)[:4]
 fields = [entry(f"Compte navigateur {i + 1}", accs[i], i + 1) for i in range(4)]
+
+def choose(n, value):
+    for w in workers:
+        if w.n == n and w.waiting:
+            w.choice = value
+
+for i, f in enumerate(fields):
+    f.config(width=24)
+    f.grid(columnspan=1)
+    for col, text, color, value in ((2, "✓ Vita", "#2ecc71", "ok"), (3, "✕ Ignorer", "#e74c3c", "no")):
+        tk.Button(root, text=text, bg=color, fg="white",
+                  command=lambda n=i + 1, v=value: choose(n, v)).grid(row=i + 1, column=col, padx=4)
 session = entry("Tâches avant pause", cfg.get("session", 10), 5)
 rest = entry("Pause (minutes)", cfg.get("rest", 30), 6)
 daily = entry("Objectif par jour", cfg.get("daily", 50), 7)
