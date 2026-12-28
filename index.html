@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v4</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v5</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -62,25 +62,28 @@ function call(path, p) {
 const js = code => ig.executeJavaScript(code, true)
 async function open(url) { await ig.loadURL(url).catch(() => {}); await wait(6) }
 const PAGE = `(() => {
-  const txt = [...document.querySelectorAll('header button')]
+  const txt = [...document.querySelectorAll('header button, header [role=button]')]
   const svg = l => l.map(a => document.querySelector('svg[height="24"][aria-label="' + a + '"]')).find(Boolean)
   return {follow: txt.find(b => /^(Follow|Follow Back|Suivre|S[’']abonner|Suivre en retour)$/.test(b.innerText.trim())),
     followed: txt.some(b => /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/.test(b.innerText.trim())),
     like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus'])} })()`
+let why = ''
 async function act(order) {
   const follow = order.action !== 'like'
   const done = () => js(`${PAGE}.${follow ? 'followed' : 'liked'}`)
   await open(order.url)
-  if (await done()) return false
+  if (await done()) { why = 'efa vita teo aloha'; return false }
   const clicked = await js(follow
     ? `(() => { const b = ${PAGE}.follow; if (b) b.click(); return !!b })()`
     : `(() => { const s = ${PAGE}.like; const b = s && s.closest('[role=button],button'); if (b) b.click(); return !!b })()`)
-  if (!clicked) return false
+  if (!clicked) { why = 'tsy hita ny bokotra (pejy tsy misy, na tsy nisokatra)'; return false }
   await wait(4); ig.reload(); await wait(7)
-  return done()
+  const okay = await done()
+  if (!okay) why = 'voatsindry fa tsy voaray (mety ferana ny Instagram)'
+  return okay
 }
 async function robot() {
-  let session = 0
+  let session = 0, fails = 0
   while (running) {
     const acc = val('acc').toLowerCase()
     const url = ig.getURL()
@@ -104,13 +107,18 @@ async function robot() {
     }
     say(order.action + ' en cours')
     const start = Date.now()
-    let good = running && await act(order).catch(() => false)
+    why = ''
+    let good = running && await act(order).catch(e => { why = e.message.slice(0, 60); return false })
     if (good) {
       await sleep((order.retry_after || 15) - (Date.now() - start) / 1000)
-      good = !(await call('check', {order_id: order.id, account_identity: acc})).error
+      const c = await call('check', {order_id: order.id, account_identity: acc})
+      good = !c.error
+      if (c.error) why = 'check : ' + c.error
     }
     if (good) { ok++; session++; localStorage[dayKey()] = today() + 1; say('✔ tâche validée') }
-    else { ko++; await call('ignore', {order_id: order.id, account_identity: acc}); say('✖ tâche ignorée') }
+    else { ko++; await call('ignore', {order_id: order.id, account_identity: acc}); say('✖ tâche ignorée : ' + why + ' · ' + order.url) }
+    fails = good ? 0 : fails + 1
+    if (fails >= 3) { say('Nijanona : tâche 3 misesy tsy nahomby. Jereo ny Instagram.'); break }
     if (session >= +val('session')) { session = 0; say('Pause ' + val('rest') + ' min'); await sleep(+val('rest') * 60) }
     else await sleep(30 + Math.random() * 40)
   }
