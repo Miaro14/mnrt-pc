@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v4</title>
+<style>
+body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
+.bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
+button{border:0;border-radius:9px;padding:8px 14px;background:#1e3a6e;color:#fff;cursor:pointer}
+.go{background:#22a861}.stop{background:#d9463b}.on{background:#1e6bff}
+.box{background:#0b1530;border:1px solid #1e3a6e;border-radius:9px;padding:4px 12px;text-align:center}
+main{flex:1;display:flex;gap:8px;min-height:0}nav{display:flex;flex-direction:column;gap:8px;width:84px}
+section{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}webview{flex:1;background:#fff;border-radius:10px}
+.hide{display:none!important}input{width:320px;padding:6px;border-radius:6px;border:0}label{display:block;margin:8px 0}
+pre{margin:0;overflow:auto;background:#111d3d;border-radius:10px;padding:8px;height:90px}
+</style>
+<div class="bar"><b style="font-size:18px">mnrt<span style="color:#22d3ee">.grph</span></b>
+<button class="go" id="start">▶ Démarrer</button><button id="pause">⏸ Pause</button><button class="stop" id="stop">■ Arrêter</button>
+<div class="box">ÉTAT<br><b id="state">Prêt</b></div><div class="box">Aujourd’hui<br><b id="day">0</b></div>
+<div class="box">Session<br><b id="ok">0</b></div><div class="box">Ignorées<br><b id="ko">0</b></div></div>
+<div class="bar"><button class="on">● Navigateur 1</button></div>
+<main><nav><button data-p="robot" class="on">Robot</button><button data-p="conf">Réglages</button><button data-p="log">Journal</button></nav>
+<section id="robot"><div class="bar"><button id="tPR">PR.SOCIAL</button><button id="tIG" class="on">Instagram</button><button id="reload">⟳</button></div>
+<webview id="pr" class="hide" partition="persist:n1" src="https://pr.social/worker/accounts"></webview>
+<webview id="ig" partition="persist:n1" src="https://www.instagram.com/"></webview></section>
+<section id="conf" class="hide"><label>Jeton pr.social<br><input id="token" type="password"></label>
+<label>Compte Instagram (sans @)<br><input id="acc"></label><label>Tâches avant pause<br><input id="session" value="5"></label>
+<label>Pause (minutes)<br><input id="rest" value="30"></label><label>Objectif par jour<br><input id="daily" value="10"></label></section>
+<section id="log" class="hide"><pre id="full" style="flex:1"></pre></section></main>
+<pre id="console"></pre>
+<script>
+const https = require('https')
+const $ = id => document.getElementById(id), ig = $('ig')
+const fields = ['token','acc','session','rest','daily']
+fields.forEach(f => { $(f).value = localStorage[f] || $(f).value; $(f).oninput = () => localStorage[f] = $(f).value.trim() })
+let running = false, paused = false, ok = 0, ko = 0, loop = null
+const val = f => $(f).value.trim()
+const dayKey = () => 'day ' + new Date().toDateString() + ' ' + val('acc')
+const today = () => +localStorage[dayKey()] || 0
+function say(t) {
+  $('state').textContent = t.slice(0, 40)
+  const line = new Date().toLocaleTimeString('fr-FR') + '  ' + t + '\n'
+  for (const id of ['console','full']) { $(id).textContent += line; $(id).scrollTop = 1e9 }
+  $('day').textContent = today(); $('ok').textContent = ok; $('ko').textContent = ko
+}
+async function sleep(sec) {
+  const end = Date.now() + sec * 1000
+  while (running && (Date.now() < end || paused)) await new Promise(r => setTimeout(r, 500))
+}
+const wait = sec => new Promise(r => setTimeout(r, sec * 1000))
+function call(path, p) {
+  const q = new URLSearchParams({...p, api_token: val('token')})
+  return new Promise(done => {
+    const req = https.get(`https://api.pr.social/api/v1/${path}?${q}`, res => {
+      let d = ''
+      res.on('data', c => d += c)
+      res.on('end', () => {
+        if (res.statusCode === 429) return done({error: 'flood', retry_after: +res.headers['retry-after'] || 60})
+        try { done(JSON.parse(d)) } catch (e) { done({error: 'http_' + res.statusCode}) }
+      })
+    })
+    req.on('error', () => done({error: 'network', retry_after: 15}))
+    req.setTimeout(20000, () => req.destroy(new Error('timeout')))
+  })
+}
+const js = code => ig.executeJavaScript(code, true)
+async function open(url) { await ig.loadURL(url).catch(() => {}); await wait(6) }
+const PAGE = `(() => {
+  const txt = [...document.querySelectorAll('header button')]
+  const svg = l => l.map(a => document.querySelector('svg[height="24"][aria-label="' + a + '"]')).find(Boolean)
+  return {follow: txt.find(b => /^(Follow|Follow Back|Suivre|S[’']abonner|Suivre en retour)$/.test(b.innerText.trim())),
+    followed: txt.some(b => /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/.test(b.innerText.trim())),
+    like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus'])} })()`
+async function act(order) {
+  const follow = order.action !== 'like'
+  const done = () => js(`${PAGE}.${follow ? 'followed' : 'liked'}`)
+  await open(order.url)
+  if (await done()) return false
+  const clicked = await js(follow
+    ? `(() => { const b = ${PAGE}.follow; if (b) b.click(); return !!b })()`
+    : `(() => { const s = ${PAGE}.like; const b = s && s.closest('[role=button],button'); if (b) b.click(); return !!b })()`)
+  if (!clicked) return false
+  await wait(4); ig.reload(); await wait(7)
+  return done()
+}
+async function robot() {
+  let session = 0
+  while (running) {
+    const acc = val('acc').toLowerCase()
+    const url = ig.getURL()
+    if (/challenge|suspended/.test(url)) { say('Arrêt : Instagram demande une vérification'); break }
+    if (!await js(`!!document.querySelector('a[href="/${encodeURIComponent(acc)}/"]')`)) {
+      say('Connectez @' + acc + ' dans l’onglet Instagram'); await sleep(10)
+      if (running && !/login|accounts/.test(ig.getURL())) await open('https://www.instagram.com/')
+      continue
+    }
+    if (today() >= +val('daily')) { say('Objectif du jour atteint'); break }
+    let order, r
+    for (const sid of [1, 2]) {
+      r = await call('getOrder', {service_id: sid, account_identity: acc})
+      if (r.response) { order = {action: sid === 1 ? 'follow' : 'like', ...r.response}; break }
+      if (r.error !== 'empty') break
+    }
+    if (!order) {
+      say('Pas de tâche : ' + r.error)
+      if (/api_token|api_key/.test(r.error)) break
+      await sleep(r.retry_after || 60); continue
+    }
+    say(order.action + ' en cours')
+    const start = Date.now()
+    let good = running && await act(order).catch(() => false)
+    if (good) {
+      await sleep((order.retry_after || 15) - (Date.now() - start) / 1000)
+      good = !(await call('check', {order_id: order.id, account_identity: acc})).error
+    }
+    if (good) { ok++; session++; localStorage[dayKey()] = today() + 1; say('✔ tâche validée') }
+    else { ko++; await call('ignore', {order_id: order.id, account_identity: acc}); say('✖ tâche ignorée') }
+    if (session >= +val('session')) { session = 0; say('Pause ' + val('rest') + ' min'); await sleep(+val('rest') * 60) }
+    else await sleep(30 + Math.random() * 40)
+  }
+  running = false; loop = null
+}
+$('start').onclick = () => {
+  if (loop) return
+  if (!val('token') || !val('acc')) return say('Remplissez le jeton et le compte dans Réglages')
+  running = true; paused = false
+  loop = robot().catch(e => { say('Erreur : ' + e.message); running = false; loop = null })
+}
+$('pause').onclick = () => { paused = !paused; say(paused ? 'En pause' : 'Reprise') }
+$('stop').onclick = () => { running = false; paused = false; say('Arrêté') }
+const tab = pr => { $('pr').classList.toggle('hide', !pr); ig.classList.toggle('hide', pr); $('tPR').classList.toggle('on', pr); $('tIG').classList.toggle('on', !pr) }
+$('tPR').onclick = () => tab(true); $('tIG').onclick = () => tab(false)
+$('reload').onclick = () => ($('pr').classList.contains('hide') ? ig : $('pr')).reload()
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b))
+  for (const id of ['robot','conf','log']) $(id).classList.toggle('hide', id !== b.dataset.p)
+})
+</script>
