@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v8</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v9</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -13,12 +13,31 @@ pre{margin:0;overflow:auto;background:#111d3d;border-radius:10px;padding:8px;hei
 .nav{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0}.nav .bar{flex-wrap:wrap;padding:4px}.nav button{padding:4px 8px}
 #grid.one{grid-template-columns:1fr;grid-template-rows:1fr}#grid.one .nav:not(.sel){position:absolute;left:-10000px;width:900px;height:600px}
 #top input{width:60px}#top #token{width:160px}.nav pre{height:48px;font-size:11px}
+body{background:radial-gradient(circle at 15% 0,#12306b,#050b1c 55%);padding:10px}
+.bar{background:linear-gradient(135deg,#10214a,#0b1632);border-color:#1f5fb8;border-radius:16px;box-shadow:0 4px 18px #0007,inset 0 1px #ffffff14}
+button{background:linear-gradient(#24457f,#172d57);border:1px solid #2f66b5;border-radius:999px;font-weight:600;transition:.15s}
+button:hover{filter:brightness(1.25);transform:translateY(-1px)}button.on{background:linear-gradient(90deg,#0ea5e9,#22d3ee);color:#04121f}
+.go{background:linear-gradient(#34d27b,#168a4c)}.stop{background:linear-gradient(#f2675a,#b8322a)}
+.brand{font:800 22px Segoe UI;letter-spacing:1px}.brand span{color:#22d3ee}.brand small{display:block;font:11px Segoe UI;letter-spacing:3px;color:#7f9bc9}
+.box{min-width:76px;border-radius:12px;font-size:11px;color:#8fb0e0}.box b{display:block;font-size:17px;color:#22d3ee}
+#prog{flex:1;height:10px;background:#050b1c;border-radius:9px;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#22d3ee);transition:width .6s}
+#side{width:88px}#side button{border-radius:14px;padding:14px 4px}
+#work{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.panel{flex:1;background:#0b1632;border:1px solid #1f5fb8;border-radius:16px;padding:20px;overflow:auto}
+.panel input{width:280px!important;display:block;margin:6px 0 16px}
+.nav{background:#0a1430;border:1px solid #1d3f7a;border-radius:14px;padding:4px}.nav.run{border-color:#22d3ee;box-shadow:0 0 12px #22d3ee55}
+input{background:#071028;color:#fff;border:1px solid #2a4c86;border-radius:8px;padding:5px 8px}
+pre{background:#060d22;color:#8fd8ea;border:1px solid #14305e}webview{border-radius:10px}
 </style>
-<div class="bar" id="top"><b style="font-size:18px">mnrt<span style="color:#22d3ee">.grph</span></b>
-<button class="go" id="all">▶ Tout démarrer</button><button class="stop" id="none">■ Tout arrêter</button>
-Jeton <input id="token" type="password"> Avant pause <input id="session"> Pause (min) <input id="rest"> Par jour <input id="daily">
-<span style="flex:1"></span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="0" class="on">Tous</button></div>
-<div id="grid"></div>
+<div class="bar"><div class="brand">MNRT<span>.GRPH</span><small>PC · PR.SOCIAL</small></div>
+<button class="go" id="all">▶ Démarrer</button><button id="pause">⏸ Pause</button><button class="stop" id="none">■ Arrêter</button><span style="flex:1"></span>
+<div class="box">N1<b id="c1">0</b></div><div class="box">N2<b id="c2">0</b></div><div class="box">N3<b id="c3">0</b></div><div class="box">N4<b id="c4">0</b></div></div>
+<div class="bar"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="0" class="on">Tous (2×2)</button>
+<div id="prog"><div id="fill"></div></div><b id="goal">0 / 0</b></div>
+<main><nav id="side"><button data-p="robot" class="on">🤖<br>Robot</button><button data-p="conf">⚙<br>Réglages</button><button data-p="log">☰<br>Journal</button></nav>
+<div id="work"><div id="grid"></div>
+<div id="conf" class="panel hide">Jeton pr.social<input id="token" type="password">Tâches avant pause<input id="session">Pause (minutes)<input id="rest">Objectif par jour (par compte)<input id="daily"></div>
+<div id="log" class="panel hide"><pre id="full" style="height:auto"></pre></div></div></main>
 <template id="tpl"><div class="nav"><div class="bar"><b></b><input class="acc" placeholder="compte sans @">
 <button class="go start">▶</button><button class="stop halt">■</button><button class="tpr">PR</button><button class="tig on">IG</button><button class="reload">⟳</button>
 <span class="stats"></span><span class="state">Prêt</span></div>
@@ -32,7 +51,14 @@ for (const f of ['token','session','rest','daily']) {
 }
 const val = f => $(f).value.trim()
 const wait = sec => new Promise(r => setTimeout(r, sec * 1000))
-let gate = Promise.resolve()
+let gate = Promise.resolve(), paused = false
+const stats = {}
+function update() {
+  let done = 0, goal = 0
+  for (const n in stats) { $('c' + n).textContent = stats[n].today; if (stats[n].name) { done += stats[n].today; goal += +val('daily') } }
+  $('goal').textContent = done + ' / ' + goal
+  $('fill').style.width = Math.min(100, goal ? done * 100 / goal : 0) + '%'
+}
 function request(path, p) {
   const q = new URLSearchParams({...p, api_token: val('token')})
   return new Promise(done => {
@@ -78,10 +104,13 @@ function makeNav(n) {
     q('.stats').textContent = `✔${ok} ✖${ko} auj.${today()}`
     q('pre').textContent += new Date().toLocaleTimeString('fr-FR') + '  ' + t + '\n'
     q('pre').scrollTop = 1e9
+    $('full').textContent += new Date().toLocaleTimeString('fr-FR') + '  N' + n + '  ' + t + '\n'
+    stats[n] = {name: acc(), today: today()}; update()
+    el.classList.toggle('run', running)
   }
   async function sleep(sec) {
     const end = Date.now() + sec * 1000
-    while (running && Date.now() < end) await wait(0.5)
+    while (running && (Date.now() < end || paused)) await wait(0.5)
   }
   const js = code => ig.executeJavaScript(code, true)
   async function open(url) { await ig.loadURL(url).catch(() => {}); await wait(6) }
@@ -139,7 +168,7 @@ function makeNav(n) {
       if (session >= +val('session')) { session = 0; say('Pause ' + val('rest') + ' min'); await sleep(+val('rest') * 60) }
       else await sleep(30 + Math.random() * 40)
     }
-    running = false; loop = null
+    running = false; loop = null; el.classList.remove('run')
   }
   const start = () => {
     if (loop || !acc()) return
@@ -154,6 +183,7 @@ function makeNav(n) {
   q('.tpr').onclick = () => tab(true); q('.tig').onclick = () => tab(false)
   q('.reload').onclick = () => (pr.classList.contains('hide') ? ig : pr).reload()
   $('grid').appendChild(el)
+  stats[n] = {name: acc(), today: today()}
   // zoom kely rehefa "Tous", mba hitovy foana ny pejy Instagram
   const zoom = () => { try { const z = $('grid').classList.contains('one') ? 0.9 : 0.55; ig.setZoomFactor(z); pr.setZoomFactor(z) } catch (e) {} }
   ig.addEventListener('dom-ready', zoom)
@@ -161,7 +191,16 @@ function makeNav(n) {
 }
 const navs = [1, 2, 3, 4].map(makeNav)
 $('all').onclick = () => navs.forEach(x => x.start())
-$('none').onclick = () => navs.forEach(x => x.halt())
+$('none').onclick = () => { paused = false; $('pause').classList.remove('on'); navs.forEach(x => x.halt()) }
+$('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused) }
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  const p = b.dataset.p
+  document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b))
+  $('conf').classList.toggle('hide', p !== 'conf'); $('log').classList.toggle('hide', p !== 'log')
+  // tsy afenina tanteraka ny navigateur mba hiasa foana
+  Object.assign($('grid').style, p === 'robot' ? {position: 'relative', left: '0', width: '', height: ''} : {position: 'fixed', left: '-10000px', width: '1200px', height: '700px'})
+})
+update()
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
   const v = +b.dataset.v
   $('grid').classList.toggle('one', v > 0)
