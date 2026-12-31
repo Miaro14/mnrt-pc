@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v9</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v10</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -12,7 +12,7 @@ pre{margin:0;overflow:auto;background:#111d3d;border-radius:10px;padding:8px;hei
 #grid{flex:1;display:grid;gap:8px;min-height:0;position:relative;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .nav{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0}.nav .bar{flex-wrap:wrap;padding:4px}.nav button{padding:4px 8px}
 #grid.one{grid-template-columns:1fr;grid-template-rows:1fr}#grid.one .nav:not(.sel){position:absolute;left:-10000px;width:900px;height:600px}
-#top input{width:60px}#top #token{width:160px}.nav pre{height:48px;font-size:11px}
+#top input{width:60px}#top #token{width:160px}.nav pre{height:48px;font-size:11px}select{background:#071028;color:#22d3ee;border:1px solid #2a4c86;border-radius:8px;padding:3px}
 body{background:radial-gradient(circle at 15% 0,#12306b,#050b1c 55%);padding:10px}
 .bar{background:linear-gradient(135deg,#10214a,#0b1632);border-color:#1f5fb8;border-radius:16px;box-shadow:0 4px 18px #0007,inset 0 1px #ffffff14}
 button{background:linear-gradient(#24457f,#172d57);border:1px solid #2f66b5;border-radius:999px;font-weight:600;transition:.15s}
@@ -36,26 +36,33 @@ pre{background:#060d22;color:#8fd8ea;border:1px solid #14305e}webview{border-rad
 <div id="prog"><div id="fill"></div></div><b id="goal">0 / 0</b></div>
 <main><nav id="side"><button data-p="robot" class="on">🤖<br>Robot</button><button data-p="conf">⚙<br>Réglages</button><button data-p="log">☰<br>Journal</button></nav>
 <div id="work"><div id="grid"></div>
-<div id="conf" class="panel hide">Jeton pr.social<input id="token" type="password">Tâches avant pause<input id="session">Pause (minutes)<input id="rest">Objectif par jour (par compte)<input id="daily"></div>
+<div id="conf" class="panel hide">Jeton pr.social<input id="token" type="password"><p>Ny fiandrasana, fiatoana ary fetra dia avy amin’ny <b>Mode</b> safidina isaky ny navigateur.</p></div>
 <div id="log" class="panel hide"><pre id="full" style="height:auto"></pre></div></div></main>
 <template id="tpl"><div class="nav"><div class="bar"><b></b><input class="acc" placeholder="compte sans @">
-<button class="go start">▶</button><button class="stop halt">■</button><button class="tpr">PR</button><button class="tig on">IG</button><button class="reload">⟳</button>
+<select class="mode"><option value="prudent">Prudent</option><option value="normal">Normal</option><option value="pro">Pro</option><option value="ultra">Ultra Pro</option></select><button class="go start">▶</button><button class="stop halt">■</button><button class="tpr">PR</button><button class="tig on">IG</button><button class="reload">⟳</button>
 <span class="stats"></span><span class="state">Prêt</span></div>
 <webview class="pr hide"></webview><webview class="ig"></webview><pre></pre></div></template>
 <script>
 const https = require('https')
 const $ = id => document.getElementById(id)
-for (const f of ['token','session','rest','daily']) {
-  $(f).value = localStorage[f] || {session: 5, rest: 30, daily: 10}[f] || ''
+for (const f of ['token']) {
+  $(f).value = localStorage[f] || ''
   $(f).oninput = () => localStorage[f] = $(f).value.trim()
 }
 const val = f => $(f).value.trim()
+// min/max : segondra eo anelanelan'ny tâche ; every : fiatoana isaky ny ; rest : minitra
+const MODES = {
+  prudent: {min: 90, max: 180, every: 5, rest: 45, daily: 20},
+  normal: {min: 60, max: 120, every: 10, rest: 30, daily: 50},
+  pro: {min: 45, max: 90, every: 15, rest: 30, daily: 80},
+  ultra: {min: 30, max: 60, every: 20, rest: 20, daily: 100}
+}
 const wait = sec => new Promise(r => setTimeout(r, sec * 1000))
 let gate = Promise.resolve(), paused = false
 const stats = {}
 function update() {
   let done = 0, goal = 0
-  for (const n in stats) { $('c' + n).textContent = stats[n].today; if (stats[n].name) { done += stats[n].today; goal += +val('daily') } }
+  for (const n in stats) { $('c' + n).textContent = stats[n].today; if (stats[n].name) { done += stats[n].today; goal += stats[n].daily } }
   $('goal').textContent = done + ' / ' + goal
   $('fill').style.width = Math.min(100, goal ? done * 100 / goal : 0) + '%'
 }
@@ -97,6 +104,9 @@ function makeNav(n) {
   input.oninput = () => localStorage['acc' + n] = input.value.trim()
   let running = false, loop = null, ok = 0, ko = 0, why = ''
   const acc = () => input.value.trim().toLowerCase()
+  const sel = q('.mode'), M = () => MODES[sel.value]
+  sel.value = localStorage['mode' + n] || 'normal'
+  sel.onchange = () => { localStorage['mode' + n] = sel.value; stats[n] = {name: acc(), today: today(), daily: M().daily}; update() }
   const dayKey = () => 'day ' + new Date().toDateString() + ' ' + acc()
   const today = () => +localStorage[dayKey()] || 0
   function say(t) {
@@ -105,7 +115,7 @@ function makeNav(n) {
     q('pre').textContent += new Date().toLocaleTimeString('fr-FR') + '  ' + t + '\n'
     q('pre').scrollTop = 1e9
     $('full').textContent += new Date().toLocaleTimeString('fr-FR') + '  N' + n + '  ' + t + '\n'
-    stats[n] = {name: acc(), today: today()}; update()
+    stats[n] = {name: acc(), today: today(), daily: M().daily}; update()
     el.classList.toggle('run', running)
   }
   async function sleep(sec) {
@@ -139,7 +149,7 @@ function makeNav(n) {
         if (running && !/login|accounts/.test(ig.getURL())) await open('https://www.instagram.com/')
         continue
       }
-      if (today() >= +val('daily')) { say('Objectif du jour atteint'); break }
+      if (today() >= M().daily) { say('Objectif du jour atteint'); break }
       let order, r
       for (const sid of (turn++ % 2 ? [2, 1] : [1, 2])) {
         r = await call('getOrder', {service_id: sid, account_identity: name})
@@ -165,8 +175,8 @@ function makeNav(n) {
       else { ko++; await call('ignore', {order_id: order.id, account_identity: name}); say('✖ ignorée : ' + why + ' · ' + order.url) }
       fails = good ? 0 : fails + 1
       if (fails >= 3) { say('Nijanona : 3 misesy tsy nahomby'); break }
-      if (session >= +val('session')) { session = 0; say('Pause ' + val('rest') + ' min'); await sleep(+val('rest') * 60) }
-      else await sleep(30 + Math.random() * 40)
+      if (session >= M().every) { session = 0; say('Pause ' + M().rest + ' min'); await sleep(M().rest * 60) }
+      else await sleep(M().min + Math.random() * (M().max - M().min))
     }
     running = false; loop = null; el.classList.remove('run')
   }
@@ -183,7 +193,7 @@ function makeNav(n) {
   q('.tpr').onclick = () => tab(true); q('.tig').onclick = () => tab(false)
   q('.reload').onclick = () => (pr.classList.contains('hide') ? ig : pr).reload()
   $('grid').appendChild(el)
-  stats[n] = {name: acc(), today: today()}
+  stats[n] = {name: acc(), today: today(), daily: M().daily}
   // zoom kely rehefa "Tous", mba hitovy foana ny pejy Instagram
   const zoom = () => { try { const z = $('grid').classList.contains('one') ? 0.9 : 0.55; ig.setZoomFactor(z); pr.setZoomFactor(z) } catch (e) {} }
   ig.addEventListener('dom-ready', zoom)
