@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v17</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v18</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -51,21 +51,29 @@ u{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b
 #fill{background:repeating-linear-gradient(115deg,#ffffff33 0 9px,transparent 9px 18px),linear-gradient(90deg,#2563eb,#22d3ee,#fbbf24);box-shadow:0 0 14px #22d3ee;animation:move 1.2s linear infinite}
 @keyframes move{to{background-position:41px 0,0 0}}#row{flex-wrap:wrap;gap:6px}
 body.focus .hero,body.focus .gauge,body.focus #side{display:none}
+#row{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:5px}#row button{white-space:nowrap;padding:7px 11px;font-size:12px}#row .num{width:32px;padding:7px 0;flex:none}
+.hero{flex-wrap:wrap}.hero .big{padding:10px 16px}.nbox{min-width:66px}
+#meter{display:flex;gap:6px;align-items:flex-end;height:42px;margin-bottom:6px}#meter i{flex:1;border-radius:5px;background:#16284f}
+#meter i:nth-child(1){height:35%}#meter i:nth-child(2){height:55%}#meter i:nth-child(3){height:78%}#meter i:nth-child(4){height:100%}
+#meter i.lit{background:linear-gradient(#22d3ee,#2563eb);box-shadow:0 0 10px #22d3ee88}#meter i.lit:nth-child(4){background:linear-gradient(#fbbf24,#f97316)}
+.card{transition:.2s}.card:hover{border-color:#22d3ee;transform:translateY(-2px)}.hint{font-size:11px;color:#8fb0e0}
 </style>
 <div class="bar hero"><div class="logo">MN</div><div class="brand">MNRT<span>.GRPH</span><small>PC · PR.SOCIAL</small></div>
 <button class="go big" id="go">▶ Démarrer</button><button class="big" id="pause">⏸ Pause</button><button class="stop big" id="halt">■ Arrêter</button>
-<div class="box">ÉTAT<b id="etat">Prêt</b></div><span style="flex:1"></span><div class="nbox" id="b1"><i>N1</i><b id="c1">0</b><small id="d1">ses. 0 · ✖0</small></div><div class="nbox" id="b2"><i>N2</i><b id="c2">0</b><small id="d2">ses. 0 · ✖0</small></div><div class="nbox" id="b3"><i>N3</i><b id="c3">0</b><small id="d3">ses. 0 · ✖0</small></div><div class="nbox" id="b4"><i>N4</i><b id="c4">0</b><small id="d4">ses. 0 · ✖0</small></div><button id="pill"><u></u><span>Gratuit</span></button></div>
+<div class="box">ÉTAT<b id="etat">Prêt</b></div><span style="flex:1"></span><div class="nbox" id="b1"><i>N1</i><b id="c1">0</b><small id="d1">ses. 0 · ✖0</small></div><div class="nbox" id="b2"><i>N2</i><b id="c2">0</b><small id="d2">ses. 0 · ✖0</small></div><div class="nbox" id="b3"><i>N3</i><b id="c3">0</b><small id="d3">ses. 0 · ✖0</small></div><div class="nbox" id="b4"><i>N4</i><b id="c4">0</b><small id="d4">ses. 0 · ✖0</small></div><button id="full_" title="Plein écran (Échap)">⛶</button><button id="panels" title="Masquer les panneaux">▣</button><button id="pill"><u></u><span>Gratuit</span></button></div>
 <div class="bar gauge"><b class="lvl">NIV. <span id="lvl">1</span></b><div id="prog"><div id="fill"></div></div><b class="combo">COMBO ×<span id="combo">0</span></b><b>objectif du jour : <span id="goal">0 / 0</span></b></div>
 <div class="bar" id="row"><button class="num" data-k="1">1</button><button class="num" data-k="2">2</button><button class="num" data-k="3">3</button><button class="num" data-k="4">4</button><button class="chip" data-v="1"><u></u>Navigateur 1 <em id="e1">0</em></button><button class="chip" data-v="2"><u></u>Navigateur 2 <em id="e2">0</em></button><button class="chip" data-v="3"><u></u>Navigateur 3 <em id="e3">0</em></button><button class="chip" data-v="4"><u></u>Navigateur 4 <em id="e4">0</em></button><span style="flex:1"></span><button id="solo">Un seul</button><button data-v="0" class="on">Tous (2×2)</button>
-<button class="go" id="all">Tout démarrer</button><button class="stop" id="none">Tout arrêter</button><button id="full_">⛶ Plein écran</button><button id="panels">▣ Panneaux</button></div>
+<button class="go" id="all">Tout démarrer</button><button class="stop" id="none">Tout arrêter</button></div>
 <main><nav id="side"><button data-p="robot" class="on">🤖<br>Robot</button><button data-p="conf">⚙<br>Réglages</button><button data-p="stats">📊<br>Stats</button><button data-p="key">🔑<br>Jeton</button><button data-p="log">☰<br>Journal</button></nav>
 <div id="work"><div id="grid"></div>
 <div id="conf" class="panel hide"><div class="row"><h2>Réglages · <span id="who">Navigateur 1</span></h2><div>
 <button data-n="1">N1</button> <button data-n="2">N2</button> <button data-n="3">N3</button> <button data-n="4">N4</button> <button id="reset">Valeurs par défaut</button></div></div>
 <div class="cards">
-<div class="card"><h3>VITESSE DU ROBOT</h3><div id="mname">Normal</div><button data-m="prudent">Prudent</button><button data-m="normal">Normal</button><button data-m="pro">Pro</button><button data-m="ultra">Ultra Pro</button></div>
+<div class="card"><h3>VITESSE DU ROBOT</h3><div id="meter"><i></i><i></i><i></i><i></i></div><div id="mname">Normal</div><button data-m="prudent">Prudent</button><button data-m="normal">Normal</button><button data-m="pro">Pro</button><button data-m="ultra">Ultra Pro</button></div>
 <div class="card"><h3>ÉCART ENTRE DEUX TÂCHES</h3><label class="row">Minimum (s)<input type="number" id="f_min"></label><label class="row">Maximum (s)<input type="number" id="f_max"></label><h3>PAUSE DE PROTECTION</h3><label class="row">Toutes les (tâches)<input type="number" id="f_every"></label><label class="row">Durée (min)<input type="number" id="f_rest"></label></div>
 <div class="card"><h3>LIMITE ET TYPES</h3><label class="row">Limite par jour<input type="number" id="f_daily"></label><label class="row">Abonnement (Suivre)<input type="checkbox" class="sw" id="f_follow"></label><label class="row">J’aime<input type="checkbox" class="sw" id="f_like"></label></div>
+<div class="card"><h3>NAVIGATEUR (ce navigateur)</h3><button id="wNorm">Normal</button><button id="wPriv">Privé</button><p class="hint">Normal : la connexion est gardée. Privé : elle est effacée à la fermeture.</p></div>
+<div class="card"><h3>AFFICHAGE ET OUTILS</h3><label class="row">Notification à la fin<input type="checkbox" class="sw" id="notif"></label><label class="row">Plein écran<button id="full2">⛶ Activer</button></label></div>
 <div class="card"><h3>JETON PR.SOCIAL</h3><input id="token" type="password"></div></div></div>
 <div id="stats" class="panel hide"><h2>Statistiques · androany</h2><div class="cards" id="statCards"></div></div>
 <div id="key" class="panel hide"><h2>Jeton licence</h2><div class="cards"><div class="card"><h3>CODE APPAREIL</h3><div id="mname2"></div><button id="copy">Copier</button></div>
@@ -179,6 +187,10 @@ function show() {
   const c = getCfg(cur)
   $('who').textContent = 'Navigateur ' + cur
   $('mname').textContent = NAMES[c.mode]
+  const lvl = Object.keys(NAMES).indexOf(c.mode)
+  document.querySelectorAll('#meter i').forEach((e, i) => e.classList.toggle('lit', i <= lvl))
+  const priv = localStorage['priv' + cur] === '1'
+  $('wPriv').classList.toggle('on', priv); $('wNorm').classList.toggle('on', !priv)
   for (const k of ['min','max','every','rest','daily']) $('f_' + k).value = c[k]
   for (const k of ['follow','like']) $('f_' + k).checked = c[k]
   document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === c.mode))
@@ -188,7 +200,7 @@ function store(n, c) { localStorage['set' + n] = JSON.stringify(c); navs[n - 1].
 function makeNav(n) {
   const el = $('tpl').content.firstElementChild.cloneNode(true)
   const q = c => el.querySelector(c), ig = q('.ig'), pr = q('.pr'), input = q('.acc')
-  pr.partition = ig.partition = 'persist:n' + n
+  pr.partition = ig.partition = localStorage['priv' + n] === '1' ? 'private-' + n : 'persist:n' + n
   for (const w of [pr, ig]) w.setAttribute('webpreferences', 'backgroundThrottling=no')
   pr.src = 'https://pr.social/worker/accounts'; ig.src = 'https://www.instagram.com/'
   q('b').textContent = 'N' + n
@@ -205,6 +217,7 @@ function makeNav(n) {
   const today = () => +localStorage[dayKey()] || 0
   function say(t) {
     q('.state').textContent = t.slice(0, 45)
+    if (localStorage.notif !== '0' && /^(Objectif|Nijanona|Arrêt :)/.test(t)) new Notification('mnrt.grph · N' + n, {body: t})
     q('.stats').textContent = `✔${ok} ✖${ko} auj.${today()}`
     q('pre').textContent += new Date().toLocaleTimeString('fr-FR') + '  ' + t + '\n'
     q('pre').scrollTop = 1e9
@@ -385,5 +398,14 @@ $('activate').onclick = () => {
   $('lic').value = ''; showLic(); navs.forEach(x => x.refresh()); show()
 }
 showLic(); layout()
+function setWindow(priv) {
+  if ((localStorage['priv' + cur] === '1') === priv) return
+  if (!confirm('Le programme va se recharger et les robots s’arrêtent. Continuer ?')) return
+  localStorage['priv' + cur] = priv ? '1' : '0'; location.reload()
+}
+$('wNorm').onclick = () => setWindow(false); $('wPriv').onclick = () => setWindow(true)
+$('notif').checked = localStorage.notif !== '0'
+$('notif').onchange = () => localStorage.notif = $('notif').checked ? '1' : '0'
+$('full2').onclick = () => $('full_').click()
 show(); update()
 </script>
