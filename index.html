@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v11</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v12</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -103,11 +103,15 @@ function call(path, p) {
   return r
 }
 const PAGE = `(() => {
-  const txt = [...document.querySelectorAll('header button, header [role=button]')]
+  const F = /^(Follow|Follow Back|Suivre|S[’']abonner|Suivre en retour)$/, D = /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/
+  // ny bokotra voalohany ao amin'ny profil ihany (tsy ny suggestions any ambany)
+  const first = [...document.querySelectorAll('main button, main [role=button], header button, header [role=button]')]
+    .find(b => F.test(b.innerText.trim()) || D.test(b.innerText.trim()))
+  const t = first ? first.innerText.trim() : ''
   const svg = l => l.map(a => document.querySelector('svg[height="24"][aria-label="' + a + '"]')).find(Boolean)
-  return {follow: txt.find(b => /^(Follow|Follow Back|Suivre|S[’']abonner|Suivre en retour)$/.test(b.innerText.trim())),
-    followed: txt.some(b => /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/.test(b.innerText.trim())),
-    like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus'])} })()`
+  return {follow: F.test(t) ? first : null, followed: D.test(t),
+    like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus']),
+    gone: /n’est malheureusement pas disponible|page isn.t available/i.test(document.body.innerText)} })()`
 
 const getCfg = n => {
   const c = JSON.parse(localStorage['set' + n] || '{}'), mode = c.mode || localStorage['mode' + n] || 'normal'
@@ -160,6 +164,12 @@ function makeNav(n) {
     const follow = order.action !== 'like'
     const done = () => js(`${PAGE}.${follow ? 'followed' : 'liked'}`)
     await open(order.url)
+    // miandry mandra-pivoakan'ny bokotra (20s fanampiny)
+    for (let i = 0; i < 20; i++) {
+      if (await js(follow ? `(p => !!(p.follow || p.followed || p.gone))(${PAGE})` : `(p => !!(p.like || p.liked || p.gone))(${PAGE})`)) break
+      await wait(1)
+    }
+    if (await js(`${PAGE}.gone`)) { why = 'pejy tsy misy intsony (lien maty)'; return false }
     if (await done()) { why = 'efa vita teo aloha'; return false }
     const clicked = await js(follow
       ? `(() => { const b = ${PAGE}.follow; if (b) b.click(); return !!b })()`
@@ -207,7 +217,7 @@ function makeNav(n) {
       }
       if (good) { ok++; session++; localStorage[dayKey()] = today() + 1; say('✔ tâche validée') }
       else { ko++; await call('ignore', {order_id: order.id, account_identity: name}); say('✖ ignorée : ' + why + ' · ' + order.url) }
-      fails = good ? 0 : fails + 1
+      fails = good ? 0 : why.startsWith('pejy tsy misy') ? fails : fails + 1
       if (fails >= 3) { say('Nijanona : 3 misesy tsy nahomby'); break }
       if (session >= M().every) { session = 0; say('Pause ' + M().rest + ' min'); await sleep(M().rest * 60) }
       else await sleep(M().min + Math.random() * (M().max - M().min))
