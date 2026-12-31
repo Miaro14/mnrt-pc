@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v12</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v13</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -104,11 +104,12 @@ function call(path, p) {
 }
 const PAGE = `(() => {
   const F = /^(Follow|Follow Back|Suivre|S[’']abonner|Suivre en retour)$/, D = /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/
-  // ny bokotra voalohany ao amin'ny profil ihany (tsy ny suggestions any ambany)
-  const first = [...document.querySelectorAll('main button, main [role=button], header button, header [role=button]')]
-    .find(b => F.test(b.innerText.trim()) || D.test(b.innerText.trim()))
-  const t = first ? first.innerText.trim() : ''
-  const svg = l => l.map(a => document.querySelector('svg[height="24"][aria-label="' + a + '"]')).find(Boolean)
+  // singa voalohany mitondra an'io soratra io (na inona karazany), ny profil no aloha
+  const first = [...document.querySelectorAll('button, [role=button], div, span, a')]
+    .find(e => !e.children.length && (F.test(e.textContent.trim()) || D.test(e.textContent.trim())))
+  const t = first ? first.textContent.trim() : ''
+  const svg = l => [...document.querySelectorAll('svg[aria-label]')]
+    .find(e => l.includes(e.getAttribute('aria-label')) && +(e.getAttribute('height') || 24) >= 20)
   return {follow: F.test(t) ? first : null, followed: D.test(t),
     like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus']),
     gone: /n’est malheureusement pas disponible|page isn.t available/i.test(document.body.innerText)} })()`
@@ -174,7 +175,10 @@ function makeNav(n) {
     const clicked = await js(follow
       ? `(() => { const b = ${PAGE}.follow; if (b) b.click(); return !!b })()`
       : `(() => { const s = ${PAGE}.like; const b = s && s.closest('[role=button],button'); if (b) b.click(); return !!b })()`)
-    if (!clicked) { why = 'tsy hita ny bokotra'; return false }
+    if (!clicked) {
+      const seen = await js(`location.pathname + ' | ' + [...new Set([...document.querySelectorAll('button, [role=button], svg[aria-label]')].map(e => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(x => x && x.length < 25))].slice(0, 14).join(', ')`)
+      why = 'tsy hita ny bokotra [' + seen + ']'; return false
+    }
     await wait(4); ig.reload(); await wait(7)
     const okay = await done()
     if (!okay) why = 'voatsindry fa tsy voaray (mety ferana ny Instagram)'
