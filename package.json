@@ -1,3 +1,3 @@
-{"name":"mnrt-grph-pc","version":"16.0.0","main":"main.js","description":"mnrt.grph PC","author":"mnrt.grph",
+{"name":"mnrt-grph-pc","version":"17.0.0","main":"main.js","description":"mnrt.grph PC","author":"mnrt.grph",
 "devDependencies":{"electron":"31.7.7","electron-builder":"24.13.3"},
 "build":{"appId":"grph.mnrt.pc","files":["main.js","index.html"],"win":{"target":"portable"},"artifactName":"mnrt-grph-pc.${ext}"}}

@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v16</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v17</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -40,12 +40,24 @@ pre{background:#060d22;color:#8fd8ea;border:1px solid #14305e}webview{border-rad
 #mname2{font:800 22px Consolas;color:#22d3ee;margin-bottom:10px}textarea{width:100%;box-sizing:border-box;background:#071028;color:#fff;border:1px solid #2a4c86;border-radius:8px}
 #grid:not(.one) .nav pre{display:none}.nav .state{flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#8fd8ea}
 .stat{font:800 30px Segoe UI;color:#22d3ee}
+.hero{background:linear-gradient(100deg,#123074,#0b1a44 45%,#093a55);border-color:#22d3ee;box-shadow:0 0 22px #22d3ee33}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:900 17px Segoe UI;background:conic-gradient(from 200deg,#22d3ee,#2563eb,#fbbf24,#22d3ee);color:#04121f}
+.big{padding:11px 22px;font-size:14px}.go{box-shadow:0 0 16px #34d27b66}
+.nbox{min-width:78px;text-align:center;border:1px solid #2a4c86;border-radius:12px;padding:3px 8px;background:#061030}.nbox i{font:700 11px Segoe UI;color:#fbbf24}.nbox b{display:block;font-size:20px;color:#22d3ee;line-height:1.1}.nbox small{font-size:10px;color:#8fb0e0}
+.nbox.run,.chip.run{border-color:#34d27b;box-shadow:0 0 12px #34d27b77}
+u{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:7px;text-decoration:none}.run u,#pill.lic u{background:#34ff8b;box-shadow:0 0 8px #34ff8b}
+#pill.lic{border-color:#fbbf24;color:#fde68a}em{font-style:normal;color:#fbbf24;margin-left:4px}.num{width:36px;padding:8px 0}
+.gauge{gap:14px}.gauge b{white-space:nowrap}.lvl,.combo{color:#fbbf24}#prog{height:16px;border:1px solid #2a4c86}
+#fill{background:repeating-linear-gradient(115deg,#ffffff33 0 9px,transparent 9px 18px),linear-gradient(90deg,#2563eb,#22d3ee,#fbbf24);box-shadow:0 0 14px #22d3ee;animation:move 1.2s linear infinite}
+@keyframes move{to{background-position:41px 0,0 0}}#row{flex-wrap:wrap;gap:6px}
+body.focus .hero,body.focus .gauge,body.focus #side{display:none}
 </style>
-<div class="bar"><div class="brand">MNRT<span>.GRPH</span><small>PC · PR.SOCIAL</small></div>
-<button class="go" id="all">▶ Démarrer</button><button id="pause">⏸ Pause</button><button class="stop" id="none">■ Arrêter</button><span style="flex:1"></span>
-<div class="box">N1<b id="c1">0</b></div><div class="box">N2<b id="c2">0</b></div><div class="box">N3<b id="c3">0</b></div><div class="box">N4<b id="c4">0</b></div></div>
-<div class="bar"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="0" class="on">Tous (2×2)</button>
-<div id="prog"><div id="fill"></div></div><b id="goal">0 / 0</b></div>
+<div class="bar hero"><div class="logo">MN</div><div class="brand">MNRT<span>.GRPH</span><small>PC · PR.SOCIAL</small></div>
+<button class="go big" id="go">▶ Démarrer</button><button class="big" id="pause">⏸ Pause</button><button class="stop big" id="halt">■ Arrêter</button>
+<div class="box">ÉTAT<b id="etat">Prêt</b></div><span style="flex:1"></span><div class="nbox" id="b1"><i>N1</i><b id="c1">0</b><small id="d1">ses. 0 · ✖0</small></div><div class="nbox" id="b2"><i>N2</i><b id="c2">0</b><small id="d2">ses. 0 · ✖0</small></div><div class="nbox" id="b3"><i>N3</i><b id="c3">0</b><small id="d3">ses. 0 · ✖0</small></div><div class="nbox" id="b4"><i>N4</i><b id="c4">0</b><small id="d4">ses. 0 · ✖0</small></div><button id="pill"><u></u><span>Gratuit</span></button></div>
+<div class="bar gauge"><b class="lvl">NIV. <span id="lvl">1</span></b><div id="prog"><div id="fill"></div></div><b class="combo">COMBO ×<span id="combo">0</span></b><b>objectif du jour : <span id="goal">0 / 0</span></b></div>
+<div class="bar" id="row"><button class="num" data-k="1">1</button><button class="num" data-k="2">2</button><button class="num" data-k="3">3</button><button class="num" data-k="4">4</button><button class="chip" data-v="1"><u></u>Navigateur 1 <em id="e1">0</em></button><button class="chip" data-v="2"><u></u>Navigateur 2 <em id="e2">0</em></button><button class="chip" data-v="3"><u></u>Navigateur 3 <em id="e3">0</em></button><button class="chip" data-v="4"><u></u>Navigateur 4 <em id="e4">0</em></button><span style="flex:1"></span><button id="solo">Un seul</button><button data-v="0" class="on">Tous (2×2)</button>
+<button class="go" id="all">Tout démarrer</button><button class="stop" id="none">Tout arrêter</button><button id="full_">⛶ Plein écran</button><button id="panels">▣ Panneaux</button></div>
 <main><nav id="side"><button data-p="robot" class="on">🤖<br>Robot</button><button data-p="conf">⚙<br>Réglages</button><button data-p="stats">📊<br>Stats</button><button data-p="key">🔑<br>Jeton</button><button data-p="log">☰<br>Journal</button></nav>
 <div id="work"><div id="grid"></div>
 <div id="conf" class="panel hide"><div class="row"><h2>Réglages · <span id="who">Navigateur 1</span></h2><div>
@@ -82,10 +94,22 @@ const wait = sec => new Promise(r => setTimeout(r, sec * 1000))
 let gate = Promise.resolve(), paused = false
 const stats = {}
 function update() {
-  let done = 0, goal = 0
-  for (const n in stats) { $('c' + n).textContent = stats[n].today; if (stats[n].name) { done += stats[n].today; goal += stats[n].daily } }
+  let done = 0, goal = 0, running = 0, combo = 0
+  for (const n in stats) {
+    const x = stats[n]
+    $('c' + n).textContent = $('e' + n).textContent = x.today
+    $('d' + n).textContent = `ses. ${x.ok || 0} · ✖${x.ko || 0}`
+    $('b' + n).classList.toggle('run', !!x.run)
+    document.querySelector(`.chip[data-v="${n}"]`).classList.toggle('run', !!x.run)
+    if (x.name) { done += x.today; goal += x.daily }
+    if (x.run) running++
+    combo = Math.max(combo, x.combo || 0)
+  }
   $('goal').textContent = done + ' / ' + goal
   $('fill').style.width = Math.min(100, goal ? done * 100 / goal : 0) + '%'
+  $('lvl').textContent = Math.floor(done / 10) + 1
+  $('combo').textContent = combo
+  $('etat').textContent = running ? (paused ? 'En pause' : running + ' en marche') : 'Prêt'
 }
 function request(path, p) {
   const q = new URLSearchParams({...p, api_token: val('token')})
@@ -137,6 +161,8 @@ const allowed = m => !['pro', 'ultra'].includes(m) || (l => !!l && (l.t === 'ult
 function showLic() {
   const l = licence()
   $('mname2').textContent = CODE
+  $('pill').classList.toggle('lic', !!l)
+  $('pill').lastChild.textContent = l ? `Jeton ${l.t === 'ultra' ? 'Ultra' : 'Pro'} · ${Math.ceil((l.e - Date.now()) / 864e5)} j` : 'Gratuit'
   $('licState').textContent = l ? `Active : ${l.t} · ${Math.ceil((l.e - Date.now()) / 864e5)} andro` : 'Gratuit (Prudent sy Normal)'
 }
 const getCfg = n => {
@@ -168,12 +194,13 @@ function makeNav(n) {
   q('b').textContent = 'N' + n
   input.value = localStorage['acc' + n] || (n === 1 && localStorage.acc) || ''
   input.oninput = () => localStorage['acc' + n] = input.value.trim()
-  let running = false, loop = null, ok = 0, ko = 0, why = ''
+  let running = false, loop = null, ok = 0, ko = 0, why = '', combo = 0
   const acc = () => input.value.trim().toLowerCase()
   const sel = q('.mode'), M = () => getCfg(n)
   sel.value = M().mode
   sel.onchange = () => { if (!allowed(sel.value)) say('Mila jeton licence'); store(n, {mode: sel.value, follow: M().follow, like: M().like}) }
-  const refresh = () => { sel.value = M().mode; stats[n] = {name: acc(), today: today(), daily: M().daily}; update() }
+  const refresh = () => { sel.value = M().mode; stats[n] = snap(); update() }
+  const snap = () => ({name: acc(), today: today(), daily: M().daily, ok, ko, combo, run: running})
   const dayKey = () => 'day ' + new Date().toDateString() + ' ' + acc()
   const today = () => +localStorage[dayKey()] || 0
   function say(t) {
@@ -182,7 +209,7 @@ function makeNav(n) {
     q('pre').textContent += new Date().toLocaleTimeString('fr-FR') + '  ' + t + '\n'
     q('pre').scrollTop = 1e9
     $('full').textContent += new Date().toLocaleTimeString('fr-FR') + '  N' + n + '  ' + t + '\n'
-    stats[n] = {name: acc(), today: today(), daily: M().daily}; update()
+    stats[n] = snap(); update()
     el.classList.toggle('run', running)
   }
   async function sleep(sec) {
@@ -256,6 +283,7 @@ function makeNav(n) {
       const hk = 'hist ' + new Date().toDateString() + ' ' + name, h = JSON.parse(localStorage[hk] || '{}')
       const key = good ? 'ok' : why.split(' [')[0].split(' : ')[0]
       h[key] = (h[key] || 0) + 1; localStorage[hk] = JSON.stringify(h)
+      combo = good ? combo + 1 : 0
       fails = good ? 0 : /^(pejy tsy misy|tsy azo jerena)/.test(why) ? fails : fails + 1
       missed = good ? 0 : missed + 1
       blocked = good ? 0 : why.startsWith('voatsindry') ? blocked + 1 : blocked
@@ -269,7 +297,7 @@ function makeNav(n) {
       if (session >= M().every) { session = 0; say('Pause ' + M().rest + ' min'); await sleep(M().rest * 60) }
       else await sleep(M().min + Math.random() * (M().max - M().min))
     }
-    running = false; loop = null; el.classList.remove('run')
+    running = false; loop = null; el.classList.remove('run'); stats[n] = snap(); update()
   }
   const start = () => {
     if (loop || !acc()) return
@@ -284,7 +312,7 @@ function makeNav(n) {
   q('.tpr').onclick = () => tab(true); q('.tig').onclick = () => tab(false)
   q('.reload').onclick = () => (pr.classList.contains('hide') ? ig : pr).reload()
   $('grid').appendChild(el)
-  stats[n] = {name: acc(), today: today(), daily: M().daily}
+  stats[n] = snap()
   // zoom kely rehefa "Tous", mba hitovy foana ny pejy Instagram
   const zoom = () => { try { const z = $('grid').classList.contains('one') ? 0.9 : 0.55; ig.setZoomFactor(z); pr.setZoomFactor(z) } catch (e) {} }
   ig.addEventListener('dom-ready', zoom)
@@ -302,9 +330,30 @@ for (const k of ['min','max','every','rest','daily','follow','like']) $('f_' + k
   store(cur, c)
 }
 show()
-$('all').onclick = () => navs.forEach(x => x.start())
+let count = 4, view = 0
+const shown = () => view ? [navs[view - 1]] : navs.slice(0, count)
+function layout() {
+  $('grid').classList.toggle('one', view > 0 || count === 1)
+  navs.forEach((x, i) => {
+    const vis = view ? i + 1 === view : i < count
+    x.el.classList.toggle('sel', vis)
+    Object.assign(x.el.style, vis ? {position: '', left: '', width: '', height: ''} : {position: 'absolute', left: '-10000px', width: '900px', height: '600px'})
+    x.zoom()
+  })
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', +b.dataset.v === view))
+  document.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', +b.dataset.k === count))
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = +b.dataset.v; layout() })
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { count = +b.dataset.k; view = 0; layout() })
+$('solo').onclick = () => { view = view || 1; layout() }
+$('go').onclick = () => shown().forEach(x => x.start())
+$('halt').onclick = () => { paused = false; $('pause').classList.remove('on'); shown().forEach(x => x.halt()) }
+$('all').onclick = () => navs.slice(0, count).forEach(x => x.start())
 $('none').onclick = () => { paused = false; $('pause').classList.remove('on'); navs.forEach(x => x.halt()) }
-$('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused) }
+$('full_').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+$('panels').onclick = () => document.body.classList.toggle('focus')
+$('pill').onclick = () => document.querySelector('[data-p="key"]').click()
+$('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused); update() }
 document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
   const p = b.dataset.p
   document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b))
@@ -315,12 +364,6 @@ document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
   Object.assign($('grid').style, p === 'robot' ? {position: 'relative', left: '0', width: '', height: ''} : {position: 'fixed', left: '-10000px', width: '1200px', height: '700px'})
 })
 update()
-document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-  const v = +b.dataset.v
-  $('grid').classList.toggle('one', v > 0)
-  navs.forEach((x, i) => { x.el.classList.toggle('sel', i + 1 === v); x.zoom() })
-  document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b))
-})
 function showStats() {
   const box = $('statCards'); box.textContent = ''
   for (const i of document.querySelectorAll('.acc')) {
@@ -341,6 +384,6 @@ $('activate').onclick = () => {
   if (!licence()) { delete localStorage.lic; showLic(); return alert('Jeton tsy mety na lany daty') }
   $('lic').value = ''; showLic(); navs.forEach(x => x.refresh()); show()
 }
-showLic()
+showLic(); layout()
 show(); update()
 </script>
