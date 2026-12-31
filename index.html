@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v13</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v14</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -171,6 +171,8 @@ function makeNav(n) {
       await wait(1)
     }
     if (await js(`${PAGE}.gone`)) { why = 'pejy tsy misy intsony (lien maty)'; return false }
+    // rohy publication nalefa tany amin'ny profil = compte privé
+    if (!follow && !/\/(p|reel|reels|tv)\//.test(ig.getURL())) { why = 'tsy azo jerena (compte privé)'; return false }
     if (await done()) { why = 'efa vita teo aloha'; return false }
     const clicked = await js(follow
       ? `(() => { const b = ${PAGE}.follow; if (b) b.click(); return !!b })()`
@@ -185,7 +187,7 @@ function makeNav(n) {
     return okay
   }
   async function robot() {
-    let session = 0, fails = 0, turn = 0
+    let session = 0, fails = 0, missed = 0, turn = 0
     await sleep((n - 1) * 20)
     while (running) {
       const name = acc()
@@ -221,8 +223,9 @@ function makeNav(n) {
       }
       if (good) { ok++; session++; localStorage[dayKey()] = today() + 1; say('✔ tâche validée') }
       else { ko++; await call('ignore', {order_id: order.id, account_identity: name}); say('✖ ignorée : ' + why + ' · ' + order.url) }
-      fails = good ? 0 : why.startsWith('pejy tsy misy') ? fails : fails + 1
-      if (fails >= 3) { say('Nijanona : 3 misesy tsy nahomby'); break }
+      fails = good ? 0 : /^(pejy tsy misy|tsy azo jerena)/.test(why) ? fails : fails + 1
+      missed = good ? 0 : missed + 1
+      if (fails >= 3 || missed >= 6) { say('Nijanona : tâche maro misesy tsy nahomby'); break }
       if (session >= M().every) { session = 0; say('Pause ' + M().rest + ' min'); await sleep(M().rest * 60) }
       else await sleep(M().min + Math.random() * (M().max - M().min))
     }
