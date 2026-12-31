@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v10</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v11</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -28,6 +28,15 @@ button:hover{filter:brightness(1.25);transform:translateY(-1px)}button.on{backgr
 .nav{background:#0a1430;border:1px solid #1d3f7a;border-radius:14px;padding:4px}.nav.run{border-color:#22d3ee;box-shadow:0 0 12px #22d3ee55}
 input{background:#071028;color:#fff;border:1px solid #2a4c86;border-radius:8px;padding:5px 8px}
 pre{background:#060d22;color:#8fd8ea;border:1px solid #14305e}webview{border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start}
+.card{background:linear-gradient(160deg,#13285a,#0a1430);border:1px solid #2a5aa8;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px #0008}
+.card h3{font-size:12px;letter-spacing:2px;color:#8fb0e0;margin:4px 0 12px}.card button{margin:3px}
+#mname{font:800 26px Segoe UI;color:#22d3ee;margin-bottom:10px}
+.panel input[type=number]{width:80px!important;margin:0;text-align:right}.card #token{width:100%!important;box-sizing:border-box}
+.panel input.sw{appearance:none;width:42px!important;height:22px;margin:0;padding:0;border-radius:99px;background:#1b2b50;position:relative;cursor:pointer}
+.sw:before{content:"";position:absolute;width:16px;height:16px;top:2px;left:2px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:#0ea5e9}.sw:checked:before{left:22px}
 </style>
 <div class="bar"><div class="brand">MNRT<span>.GRPH</span><small>PC · PR.SOCIAL</small></div>
 <button class="go" id="all">▶ Démarrer</button><button id="pause">⏸ Pause</button><button class="stop" id="none">■ Arrêter</button><span style="flex:1"></span>
@@ -36,7 +45,13 @@ pre{background:#060d22;color:#8fd8ea;border:1px solid #14305e}webview{border-rad
 <div id="prog"><div id="fill"></div></div><b id="goal">0 / 0</b></div>
 <main><nav id="side"><button data-p="robot" class="on">🤖<br>Robot</button><button data-p="conf">⚙<br>Réglages</button><button data-p="log">☰<br>Journal</button></nav>
 <div id="work"><div id="grid"></div>
-<div id="conf" class="panel hide">Jeton pr.social<input id="token" type="password"><p>Ny fiandrasana, fiatoana ary fetra dia avy amin’ny <b>Mode</b> safidina isaky ny navigateur.</p></div>
+<div id="conf" class="panel hide"><div class="row"><h2>Réglages · <span id="who">Navigateur 1</span></h2><div>
+<button data-n="1">N1</button> <button data-n="2">N2</button> <button data-n="3">N3</button> <button data-n="4">N4</button> <button id="reset">Valeurs par défaut</button></div></div>
+<div class="cards">
+<div class="card"><h3>VITESSE DU ROBOT</h3><div id="mname">Normal</div><button data-m="prudent">Prudent</button><button data-m="normal">Normal</button><button data-m="pro">Pro</button><button data-m="ultra">Ultra Pro</button></div>
+<div class="card"><h3>ÉCART ENTRE DEUX TÂCHES</h3><label class="row">Minimum (s)<input type="number" id="f_min"></label><label class="row">Maximum (s)<input type="number" id="f_max"></label><h3>PAUSE DE PROTECTION</h3><label class="row">Toutes les (tâches)<input type="number" id="f_every"></label><label class="row">Durée (min)<input type="number" id="f_rest"></label></div>
+<div class="card"><h3>LIMITE ET TYPES</h3><label class="row">Limite par jour<input type="number" id="f_daily"></label><label class="row">Abonnement (Suivre)<input type="checkbox" class="sw" id="f_follow"></label><label class="row">J’aime<input type="checkbox" class="sw" id="f_like"></label></div>
+<div class="card"><h3>JETON PR.SOCIAL</h3><input id="token" type="password"></div></div></div>
 <div id="log" class="panel hide"><pre id="full" style="height:auto"></pre></div></div></main>
 <template id="tpl"><div class="nav"><div class="bar"><b></b><input class="acc" placeholder="compte sans @">
 <select class="mode"><option value="prudent">Prudent</option><option value="normal">Normal</option><option value="pro">Pro</option><option value="ultra">Ultra Pro</option></select><button class="go start">▶</button><button class="stop halt">■</button><button class="tpr">PR</button><button class="tig on">IG</button><button class="reload">⟳</button>
@@ -94,6 +109,22 @@ const PAGE = `(() => {
     followed: txt.some(b => /^(Following|Requested|Suivi\\(e\\)|Abonné\\(e\\)|Demandé)/.test(b.innerText.trim())),
     like: svg(['Like','J’aime']), liked: !!svg(['Unlike','Je n’aime plus'])} })()`
 
+const getCfg = n => {
+  const c = JSON.parse(localStorage['set' + n] || '{}'), mode = c.mode || localStorage['mode' + n] || 'normal'
+  return {follow: true, like: true, ...MODES[mode], ...c, mode}
+}
+let cur = 1
+const NAMES = {prudent: 'Prudent', normal: 'Normal', pro: 'Pro', ultra: 'Ultra Pro'}
+function show() {
+  const c = getCfg(cur)
+  $('who').textContent = 'Navigateur ' + cur
+  $('mname').textContent = NAMES[c.mode]
+  for (const k of ['min','max','every','rest','daily']) $('f_' + k).value = c[k]
+  for (const k of ['follow','like']) $('f_' + k).checked = c[k]
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === c.mode))
+  document.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === cur))
+}
+function store(n, c) { localStorage['set' + n] = JSON.stringify(c); navs[n - 1].refresh(); if (n === cur) show() }
 function makeNav(n) {
   const el = $('tpl').content.firstElementChild.cloneNode(true)
   const q = c => el.querySelector(c), ig = q('.ig'), pr = q('.pr'), input = q('.acc')
@@ -104,9 +135,10 @@ function makeNav(n) {
   input.oninput = () => localStorage['acc' + n] = input.value.trim()
   let running = false, loop = null, ok = 0, ko = 0, why = ''
   const acc = () => input.value.trim().toLowerCase()
-  const sel = q('.mode'), M = () => MODES[sel.value]
-  sel.value = localStorage['mode' + n] || 'normal'
-  sel.onchange = () => { localStorage['mode' + n] = sel.value; stats[n] = {name: acc(), today: today(), daily: M().daily}; update() }
+  const sel = q('.mode'), M = () => getCfg(n)
+  sel.value = M().mode
+  sel.onchange = () => store(n, {mode: sel.value, follow: M().follow, like: M().like})
+  const refresh = () => { sel.value = M().mode; stats[n] = {name: acc(), today: today(), daily: M().daily}; update() }
   const dayKey = () => 'day ' + new Date().toDateString() + ' ' + acc()
   const today = () => +localStorage[dayKey()] || 0
   function say(t) {
@@ -151,7 +183,9 @@ function makeNav(n) {
       }
       if (today() >= M().daily) { say('Objectif du jour atteint'); break }
       let order, r
-      for (const sid of (turn++ % 2 ? [2, 1] : [1, 2])) {
+      const sids = (turn++ % 2 ? [2, 1] : [1, 2]).filter(x => x === 1 ? M().follow : M().like)
+      if (!sids.length) { say('Alefaso ny Abonnement na J’aime'); break }
+      for (const sid of sids) {
         r = await call('getOrder', {service_id: sid, account_identity: name})
         if (r.response) { order = {action: sid === 1 ? 'follow' : 'like', ...r.response}; break }
         if (r.error !== 'empty') break
@@ -197,9 +231,20 @@ function makeNav(n) {
   // zoom kely rehefa "Tous", mba hitovy foana ny pejy Instagram
   const zoom = () => { try { const z = $('grid').classList.contains('one') ? 0.9 : 0.55; ig.setZoomFactor(z); pr.setZoomFactor(z) } catch (e) {} }
   ig.addEventListener('dom-ready', zoom)
-  return {el, start, halt, zoom}
+  return {el, start, halt, zoom, refresh}
 }
 const navs = [1, 2, 3, 4].map(makeNav)
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { cur = +b.dataset.n; show() })
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const c = getCfg(cur); store(cur, {mode: b.dataset.m, follow: c.follow, like: c.like}) })
+$('reset').onclick = () => store(cur, {mode: 'normal'})
+for (const k of ['min','max','every','rest','daily','follow','like']) $('f_' + k).onchange = e => {
+  const c = getCfg(cur)
+  const floor = {min: 30, max: 30, every: 1, rest: 10, daily: 1}
+  c[k] = k in floor ? Math.max(floor[k], Math.round(+e.target.value) || floor[k]) : e.target.checked
+  c.max = Math.max(c.max, c.min)
+  store(cur, c)
+}
+show()
 $('all').onclick = () => navs.forEach(x => x.start())
 $('none').onclick = () => { paused = false; $('pause').classList.remove('on'); navs.forEach(x => x.halt()) }
 $('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused) }
