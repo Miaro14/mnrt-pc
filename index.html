@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v7</title>
+<!doctype html><meta charset="utf-8"><title>mnrt.grph PC v8</title>
 <style>
 body{margin:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;background:#081126;color:#e2e8f0;font:13px Segoe UI,sans-serif}
 .bar{display:flex;gap:8px;align-items:center;background:#111d3d;border:1px solid #1e3a6e;border-radius:12px;padding:8px}
@@ -17,7 +17,7 @@ pre{margin:0;overflow:auto;background:#111d3d;border-radius:10px;padding:8px;hei
 <div class="bar" id="top"><b style="font-size:18px">mnrt<span style="color:#22d3ee">.grph</span></b>
 <button class="go" id="all">▶ Tout démarrer</button><button class="stop" id="none">■ Tout arrêter</button>
 Jeton <input id="token" type="password"> Avant pause <input id="session"> Pause (min) <input id="rest"> Par jour <input id="daily">
-<span style="flex:1"></span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="0" class="on">Tous</button></div>
+<span style="flex:1"></span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="0" class="on">Tous</button></div>
 <div id="grid"></div>
 <template id="tpl"><div class="nav"><div class="bar"><b></b><input class="acc" placeholder="compte sans @">
 <button class="go start">▶</button><button class="stop halt">■</button><button class="tpr">PR</button><button class="tig on">IG</button><button class="reload">⟳</button>
@@ -159,7 +159,7 @@ function makeNav(n) {
   ig.addEventListener('dom-ready', zoom)
   return {el, start, halt, zoom}
 }
-const navs = [1, 2, 3].map(makeNav)
+const navs = [1, 2, 3, 4].map(makeNav)
 $('all').onclick = () => navs.forEach(x => x.start())
 $('none').onclick = () => navs.forEach(x => x.halt())
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
